@@ -1,0 +1,5 @@
+/target
+*.svg
+*.data
+*.py
+perf.data.old
