@@ -5,7 +5,7 @@ use std::borrow::Cow;
 static INITIAL: OnceCell<Vec<(&'static Word, f64)>> = OnceCell::new();
 static INITIAL_TOP: OnceCell<Vec<Scored>> = OnceCell::new();
 
-pub struct Naive {
+pub struct Greedy {
     remaining: Cow<'static, Vec<(&'static Word, f64)>>,
 }
 
@@ -21,9 +21,9 @@ pub struct Scored {
     pub score: f64,
 }
 
-impl Naive {
+impl Greedy {
     pub fn new() -> Self {
-        Naive {
+        Greedy {
             remaining: Cow::Borrowed(INITIAL.get_or_init(|| {
                 Vec::from_iter(DICTIONARY.lines().map(|line| {
                     let (word, count) = line.split_once(' ').expect("no space");
@@ -140,7 +140,7 @@ fn pattern_index(pat: &[Correctness; 5]) -> usize {
     idx
 }
 
-impl Guesser for Naive {
+impl Guesser for Greedy {
     fn guess(&mut self, history: &[Guess]) -> Word {
         // Fast path used by the benchmark: skip scoring on the empty-history opener.
         if history.is_empty() {

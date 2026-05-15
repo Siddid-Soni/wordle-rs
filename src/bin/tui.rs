@@ -16,7 +16,7 @@ use ratatui::{
     Frame, Terminal,
 };
 
-use wordle::algorithms::{Naive, Scored};
+use wordle::algorithms::{Greedy, Scored};
 use wordle::{is_valid_guess, Correctness, Guess, Word};
 
 const ANSWERS: &str = include_str!("../../answers.txt");
@@ -34,7 +34,7 @@ fn pick_random_answer() -> &'static Word {
 
 struct App {
     answer: &'static Word,
-    guesser: Naive,
+    guesser: Greedy,
     history: Vec<Guess<'static>>,
     guesses: Vec<(Word, [Correctness; 5])>,
     input: String,
@@ -51,7 +51,7 @@ struct App {
 
 impl App {
     fn new() -> Self {
-        let mut guesser = Naive::new();
+        let mut guesser = Greedy::new();
         let top = guesser.top_candidates(&[], TOP_N);
         let uncertainty = guesser.current_uncertainty();
         let remaining = guesser.remaining_len();
@@ -74,7 +74,7 @@ impl App {
     }
 
     fn reset(&mut self) {
-        let mut guesser = Naive::new();
+        let mut guesser = Greedy::new();
         let top = guesser.top_candidates(&[], TOP_N);
         let uncertainty = guesser.current_uncertainty();
         let remaining = guesser.remaining_len();

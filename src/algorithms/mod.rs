@@ -1,2 +1,2 @@
-mod naive;
-pub use naive::{Naive, Scored};
+mod greedy;
+pub use greedy::{Greedy, Scored};
