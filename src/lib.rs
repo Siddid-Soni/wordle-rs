@@ -1,11 +1,29 @@
 use std::{borrow::Cow, collections::HashSet};
 use itertools::iproduct;
+use once_cell::sync::OnceCell;
 
 pub mod algorithms;
 
-const DICTIONARY: &str = include_str!("../dictionary.txt");
+pub(crate) const DICTIONARY: &str = include_str!("../dictionary_sigmoid.txt");
 
 pub type Word = [u8; 5];
+
+static DICT_SET: OnceCell<HashSet<&'static Word>> = OnceCell::new();
+
+pub fn is_valid_guess(word: &Word) -> bool {
+    DICT_SET
+        .get_or_init(|| {
+            HashSet::from_iter(DICTIONARY.lines().map(|line| {
+                line.split_once(' ')
+                    .expect("no space")
+                    .0
+                    .as_bytes()
+                    .try_into()
+                    .expect("more than 5 chars")
+            }))
+        })
+        .contains(word)
+}
 
 pub struct Wordle {
     _dictionary: HashSet<&'static Word>,
@@ -53,7 +71,7 @@ pub enum Correctness {
 }
 
 impl Correctness {
-    fn compute(answer: &Word, guess: &Word) -> [Self; 5] {
+    pub fn compute(answer: &Word, guess: &Word) -> [Self; 5] {
         assert_eq!(answer.len(), 5);
         assert_eq!(guess.len(), 5);
 
@@ -95,8 +113,8 @@ impl Correctness {
 }
 
 pub struct Guess<'a> {
-    word: Cow<'a, Word>,
-    mask: [Correctness; 5],
+    pub word: Cow<'a, Word>,
+    pub mask: [Correctness; 5],
 }
 
 impl Guess<'_> {
